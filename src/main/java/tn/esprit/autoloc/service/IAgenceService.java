@@ -9,4 +9,10 @@ public interface IAgenceService {
     List<Agence> findAll();
     Agence update(Long id, Agence entite);
     void deleteById(Long id);
+
+    // Partie I - Recherches simples
+    List<Agence> findByVille(String ville);
+
+    // Partie II - Recherches partielles
+    List<Agence> findByNomEndingWith(String suffixe);
 }

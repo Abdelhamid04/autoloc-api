@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -54,5 +55,23 @@ public class ReservationServiceImpl implements IReservationService {
             throw new ResourceNotFoundException("Reservation", id);
         }
         reservationRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Reservation> findByDateDebutApres(LocalDate date) {
+        validateDateParam(date, "La date de recherche est obligatoire");
+        return reservationRepository.findByDateDebutAfter(date);
+    }
+
+    @Override
+    public List<Reservation> findByDateFinAvant(LocalDate date) {
+        validateDateParam(date, "La date de recherche est obligatoire");
+        return reservationRepository.findByDateFinBefore(date);
+    }
+
+    private void validateDateParam(LocalDate date, String message) {
+        if (date == null) {
+            throw new IllegalArgumentException(message);
+        }
     }
 }

@@ -1,10 +1,13 @@
 package tn.esprit.autoloc.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
@@ -92,5 +95,97 @@ public class VehiculeServiceImpl implements IVehiculeService {
             throw new ResourceNotFoundException("Vehicule", id);
         }
         vehiculeRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Vehicule> findByMarque(String marque) {
+        validateTextParam(marque, "La marque est obligatoire");
+        return vehiculeRepository.findByMarque(marque.trim());
+    }
+
+    @Override
+    public List<Vehicule> findByCategorie(CategorieVehicule categorie) {
+        if (categorie == null) {
+            throw new IllegalArgumentException("La catégorie est obligatoire");
+        }
+        return vehiculeRepository.findByCategorie(categorie);
+    }
+
+    @Override
+    public List<Vehicule> findDisponibles() {
+        return vehiculeRepository.findByStatut(StatutVehicule.DISPONIBLE);
+    }
+
+    @Override
+    public List<Vehicule> findByMarqueContaining(String marque) {
+        validateTextParam(marque, "La chaîne de recherche pour la marque est obligatoire");
+        return vehiculeRepository.findByMarqueContaining(marque.trim());
+    }
+
+    @Override
+    public List<Vehicule> findByModeleStartingWith(String prefixe) {
+        validateTextParam(prefixe, "Le préfixe du modèle est obligatoire");
+        return vehiculeRepository.findByModeleStartingWith(prefixe.trim());
+    }
+
+    @Override
+    public List<Vehicule> findByTarifSuperieurA(BigDecimal tarif) {
+        validateTarifParam(tarif);
+        return vehiculeRepository.findByTarifJournalierGreaterThan(tarif);
+    }
+
+    @Override
+    public List<Vehicule> findByTarifInferieurA(BigDecimal tarif) {
+        validateTarifParam(tarif);
+        return vehiculeRepository.findByTarifJournalierLessThan(tarif);
+    }
+
+    @Override
+    public List<Vehicule> findByTarifSuperieurOuEgalA(BigDecimal tarif) {
+        validateTarifParam(tarif);
+        return vehiculeRepository.findByTarifJournalierGreaterThanEqual(tarif);
+    }
+
+    @Override
+    public List<Vehicule> findByMarqueDisponibles(String marque) {
+        validateTextParam(marque, "La marque est obligatoire");
+        return vehiculeRepository.findByMarqueAndStatut(marque.trim(), StatutVehicule.DISPONIBLE);
+    }
+
+    @Override
+    public List<Vehicule> findByCategories(CategorieVehicule categorie1, CategorieVehicule categorie2) {
+        if (categorie1 == null || categorie2 == null) {
+            throw new IllegalArgumentException("Les deux catégories sont obligatoires");
+        }
+        return vehiculeRepository.findByCategorieOrCategorie(categorie1, categorie2);
+    }
+
+    @Override
+    public List<Vehicule> findByMarqueEtTarifInferieurA(String marque, BigDecimal tarif) {
+        validateTextParam(marque, "La marque est obligatoire");
+        validateTarifParam(tarif);
+        return vehiculeRepository.findByMarqueAndTarifJournalierLessThan(marque.trim(), tarif);
+    }
+
+    @Override
+    public List<Vehicule> findDisponiblesTriesParTarifAsc() {
+        return vehiculeRepository.findByStatutOrderByTarifJournalierAsc(StatutVehicule.DISPONIBLE);
+    }
+
+    @Override
+    public List<Vehicule> findAllTriesParTarifDesc() {
+        return vehiculeRepository.findAllByOrderByTarifJournalierDesc();
+    }
+
+    private void validateTextParam(String value, String message) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(message);
+        }
+    }
+
+    private void validateTarifParam(BigDecimal tarif) {
+        if (tarif == null || tarif.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Le tarif journalier doit être positif ou nul");
+        }
     }
 }

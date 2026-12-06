@@ -53,4 +53,22 @@ public class AgenceServiceImpl implements IAgenceService {
         }
         agenceRepository.deleteById(id);
     }
+
+    @Override
+    public List<Agence> findByVille(String ville) {
+        validateTextParam(ville, "La ville est obligatoire");
+        return agenceRepository.findByVille(ville.trim());
+    }
+
+    @Override
+    public List<Agence> findByNomEndingWith(String suffixe) {
+        validateTextParam(suffixe, "Le suffixe du nom est obligatoire");
+        return agenceRepository.findByNomEndingWith(suffixe.trim());
+    }
+
+    private void validateTextParam(String value, String message) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(message);
+        }
+    }
 }
